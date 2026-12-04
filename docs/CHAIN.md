@@ -108,6 +108,17 @@ This chain instead uses Samsung's out-of-tree exFAT driver (`1.1.11p1`), whose
 into the 5.4 kernels. Same idea (plug in a stick, corrupt the kernel), different
 component.
 
+## Reaching the vulnerable code path
+
+Mounting the stick is not enough on every set. A stock media player can list the
+volume (thumbnails, `PROBE.PNG`) without ever calling the exFAT name-extraction
+path that overflows — verified on a Q800T, where only an explicit
+`tizen.filesystem.resolve(…).listFiles()` from a Tizen app triggered it.
+
+Practical rule: the trigger fires when something **enumerates the crafted
+directory through the kernel exFAT driver**. If nothing happens, use an app that
+lists the directory; do not assume the mount failed.
+
 ## Why this is calibration-free
 
 The chain uses **no** hardcoded stack address: the overflowing task's `ip`
