@@ -29,12 +29,13 @@ APP=$APP
 BIN=/opt/usr/apps/\$APP/bin
 [ "\$(id -u)" = 0 ] || { echo "not root on the TV" >&2; exit 1; }
 
-if [ -f "\$BIN/NaviService.dll.pre-persistence" ]; then
-  cp -p "\$BIN/NaviService.dll.pre-persistence" "\$BIN/NaviService.dll"
+APP_DLL="${APP_DLL:-NaviService.dll}"
+if [ -f "\$BIN/\$APP_DLL.pre-persistence" ]; then
+  cp -p "\$BIN/\$APP_DLL.pre-persistence" "\$BIN/\$APP_DLL"
 else
-  echo "WARN: \$BIN/NaviService.dll.pre-persistence missing" >&2
+  echo "WARN: \$BIN/\$APP_DLL.pre-persistence missing" >&2
 fi
-for f in "\$BIN/NaviService.ni.dll.off" "\$BIN/NaviService.ni.exe.off"; do
+for f in "\$BIN/\${APP_DLL%.dll}.ni.dll.off" "\$BIN/\${APP_DLL%.dll}.ni.exe.off"; do
   [ -f "\$f" ] || continue
   mv -f "\$f" "\${f%.off}"
 done

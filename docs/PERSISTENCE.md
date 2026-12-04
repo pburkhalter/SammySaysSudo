@@ -149,6 +149,30 @@ APP=org.example.navi
 BIN=/opt/usr/apps/$APP/bin
 ```
 
+### 2.0 Reusing an already installed app (no new package)
+
+If you cannot (or do not want to) install a new Tizen app, the payload can take
+the place of an **existing** on-boot `.NET` app: the mechanism only needs a
+managed DLL that the app loads as `owner` at boot.
+
+```sh
+# find on-boot apps
+sqlite3 /opt/dbspace/.pkgmgr_parser.db \
+  "SELECT app_id FROM package_app_info WHERE app_onboot='true';"
+
+# build for that app's package id and target its own DLL name
+APP_ID=<app> ./build.sh
+TV=root@<TV-IP> APP=<app> APP_DLL=<ThatApp>.dll ./stage-host.sh
+
+# undo
+TV=root@<TV-IP> APP=<app> APP_DLL=<ThatApp>.dll ./rollback.sh
+```
+
+`APP_DLL` defaults to `NaviService.dll`; the script derives the AOT names
+(`<name>.ni.dll`, `<name>.ni.exe`) from it and backs the original up as
+`<name>.dll.pre-persistence`. Pick an app whose loss for one boot is acceptable,
+and verify with `DRY_RUN=1` first.
+
 ### 2.1 Back up the app and the package database
 
 ```sh

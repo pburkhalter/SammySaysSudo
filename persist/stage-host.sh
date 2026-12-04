@@ -8,6 +8,8 @@
 # Optional:
 #   SSH_KEY=~/.ssh/id_ed25519  OWNER=tizenglobalapp
 #   DLL=out/NaviService.dll    DRY_RUN=1
+#   APP_DLL=NaviService.dll    managed entry point to replace (an existing
+#                              app's own DLL name works too, e.g. Foo.dll)
 #
 # The script copies only files that already exist on the TV itself
 # (/bin/bash, /usr/bin/systemd-run, /usr/lib/systemd/libsystemd-shared-*.so).
@@ -22,6 +24,7 @@ SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
 KNOWN_HOSTS="${KNOWN_HOSTS:-$HOME/.ssh/known_hosts}"
 OWNER="${OWNER:-tizenglobalapp}"
 DLL="${DLL:-out/NaviService.dll}"
+APP_DLL="${APP_DLL:-NaviService.dll}"
 DRY_RUN="${DRY_RUN:-0}"
 
 SSH=(ssh -i "$SSH_KEY" -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$KNOWN_HOSTS")
@@ -86,9 +89,13 @@ BIN=/opt/usr/apps/\$APP/bin
 test -d "\$BIN" || { echo "app not installed: \$BIN" >&2; exit 1; }
 command -v sqlite3 >/dev/null
 command -v chsmack >/dev/null
-[ -f "\$BIN/NaviService.dll.pre-persistence" ] || cp -p "\$BIN/NaviService.dll" "\$BIN/NaviService.dll.pre-persistence"
-if [ -f "\$BIN/NaviService.ni.dll" ]; then mv "\$BIN/NaviService.ni.dll" "\$BIN/NaviService.ni.dll.off"; fi
-if [ -f "\$BIN/NaviService.ni.exe" ]; then mv "\$BIN/NaviService.ni.exe" "\$BIN/NaviService.ni.exe.off"; fi
+APPDLL="$APP_DLL"
+[ -f "\$BIN/\$APPDLL.pre-persistence" ] || cp -p "\$BIN/\$APPDLL" "\$BIN/\$APPDLL.pre-persistence"
+NI_DLL="\${APPDLL%.dll}.ni.dll"
+NI_EXE="\${APPDLL%.dll}.ni.exe"
+if [ -f "\$BIN/\$NI_DLL" ]; then mv "\$BIN/\$NI_DLL" "\$BIN/\$NI_DLL.off"; fi
+if [ -f "\$BIN/\$NI_EXE" ]; then mv "\$BIN/\$NI_EXE" "\$BIN/\$NI_EXE.off"; fi
+echo "target DLL: \$APPDLL (AOT: \$NI_DLL / \$NI_EXE)"
 [ -f /opt/dbspace/.pkgmgr_parser.db.bak-persistence ] || cp -p /opt/dbspace/.pkgmgr_parser.db /opt/dbspace/.pkgmgr_parser.db.bak-persistence
 cp /bin/bash /opt/.rootsh
 chown root:root /opt/.rootsh
@@ -121,11 +128,11 @@ run_cmd 'chmod 755 /opt/systemdbin/systemd-run'
 
 note "installing the payload for $APP (owner $OWNER)"
 if [ "$DRY_RUN" = 1 ]; then
-  printf 'DRY-RUN ssh %s cat > /opt/usr/apps/%s/bin/NaviService.dll < %s\n' "$TV" "$APP" "$DLL"
+  printf 'DRY-RUN ssh %s cat > /opt/usr/apps/%s/bin/%s < %s\n' "$TV" "$APP" "$APP_DLL" "$DLL"
 else
-  put_file "$DLL" "/opt/usr/apps/$APP/bin/NaviService.dll"
+  put_file "$DLL" "/opt/usr/apps/$APP/bin/$APP_DLL"
 fi
-run_cmd "chown $OWNER:root /opt/usr/apps/$APP/bin/NaviService.dll; chmod 755 /opt/usr/apps/$APP/bin/NaviService.dll; chsmack -a 'User::Pkg::$APP::RO' /opt/usr/apps/$APP/bin/NaviService.dll"
+run_cmd "chown $OWNER:root /opt/usr/apps/$APP/bin/$APP_DLL; chmod 755 /opt/usr/apps/$APP/bin/$APP_DLL; chsmack -a 'User::Pkg::$APP::RO' /opt/usr/apps/$APP/bin/$APP_DLL"
 
 note "registering $APP.service for boot"
 run_cmd "sqlite3 /opt/dbspace/.pkgmgr_parser.db \"UPDATE package_app_info SET app_onboot='true' WHERE app_id='$APP.service';\""
