@@ -3,6 +3,55 @@
 Platform: **KantSU2**, 2023, kernel **5.4.77**. Analysis is complete, but the
 **chain is missing** — this TV is currently **not rootable** with this toolkit.
 
+## Acquisition update (2026-12-04)
+
+The TV's own licence dialog names the GPL release:
+
+```
+http://opensource.samsung.com/opensource/24_DTV_KantSu2e_0/seq/0
+```
+
+- `24_DTV_KantSU2e.zip` (901 MB) contains `linux_kernel.tgz` — **Linux 5.4.249**
+  with Samsung patches, a **prebuilt `uImage`/`zImage`**, `KANTSU2E_release_defconfig`,
+  the full `security/sfd/` UEP source and Samsung's `gcc.tar.gz`.
+- The TV runs `T-KSU2ECDEUC-0080-2032.8`. That firmware image uses a **new key**
+  ("KantSU2e Board 2024 TV rel key") that `unixtract` does **not** have
+  (`No matching key found`) — so the shipped 0080 kernel/modules cannot be
+  decrypted. Use the GPL prebuilt 5.4.249 kernel as the reference instead.
+- **Vulnerability confirmed in source**: `get_entry_set_in_dir()` sets
+  `num_entries = file_ep->num_ext + 1` (u8, up to 256) and
+  `exfat_get_uni_name_from_ext_entry()` loops over it writing `15 u16` per entry
+  into the caller's 520-byte stack buffer — no upper bound. Same class as 5.4.77.
+- **`s_uepStatus` found in source**: `security/sfd/uep/SfdUepHookHandlers.c:130`
+  (`static Int s_uepStatus = 1;`, gate at line 1383) — the persistence approach
+  transfers once root works.
+
+### 5.4.249 addresses (prebuilt kernel from the GPL package)
+
+| Symbol | Address |
+|---|---|
+| `call_usermodehelper` | `0xC0046BE0` |
+| `memcpy` | `0xC078B480` |
+| `v7_coherent_kern_range` | `0xC0022848` |
+| `schedule_timeout_uninterruptible` | `0xC07BABA4` |
+| `SfdUepVerifyFileSignature` | `0xC02E3A00` (prologue identical to 4.1.10) |
+| `ldm` gadget (`9ce79ce8`) | `0xC07D56BC` |
+| Cave (zero run) | `0xC00082E0` .. `0xC0009000` (3360 B) |
+| `save_r1` candidates | `0xC0028560`, `0xC01453B0` (with epilogue; the 4.1.10 stub pattern is absent) |
+| `copy_window` candidates | `0xC01B949C` (`src=ip`, `dst=r8`), `0xC01CF774` (`dst=r6`, `src=r7`) |
+
+### Lab build notes (learned the hard way)
+
+- **Do not extract the tarball on a case-insensitive filesystem.** APFS merges
+  `xt_DSCP.h`/`xt_dscp.h` and the tree stops compiling. Extract inside a Docker
+  volume (case-sensitive).
+- The tree builds with **GCC 12** (Debian bookworm `gcc-arm-linux-gnueabi`) only
+  with `KCFLAGS="-Wno-error"`; Samsung's tree enables warnings-as-errors.
+- `KANTSU2E_release_defconfig` has **`CONFIG_EXFAT_FS` unset**: the TV uses
+  Samsung's split `exfat_core`/`exfat_fs` modules, whose **source is not in the
+  GPL package**. The staging driver in the tree is the same code lineage and can
+  be built as a module (`CONFIG_EXFAT_FS=m`) for lab validation.
+
 ## What is known
 
 | Item | Value |
