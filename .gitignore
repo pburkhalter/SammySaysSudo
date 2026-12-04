@@ -1,0 +1,13 @@
+# Build outputs — never commit these
+out/
+bin/
+obj/
+*.img
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+persist/Config.cs

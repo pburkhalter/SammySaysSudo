@@ -1,0 +1,33 @@
+{
+  "family": "NikeM/NikeL (2020)",
+  "firmware_examples": [
+    "T-NKMDEUC 2743.0",
+    "T-NKLAKUC 2740.1"
+  ],
+  "kernel": "4.1.10",
+  "profile": "q800t",
+  "module_hashes": {
+    "exfat_core.ko": "9905f0dd05deac7431b4e004288e9960ad6150a1f0959ea0506cc20ccc763d48",
+    "exfat_fs.ko": "ecba9abb41246e94310c1f4cefb887e54a3c7f554220e747b71715a0fb6cff42"
+  },
+  "module_vermagic": "0000000, release SMP preempt mod_unload ARMv7 p2v8",
+  "exfat_version": "1.1.11p1",
+  "cave": {
+    "start": "0xC0008358",
+    "end": "0xC0009000",
+    "copy_dest": "0xC00083D8",
+    "cave_base": "0xC0008400",
+    "store_frame": "0xC0008428",
+    "fake_sp": "0xC0008E00"
+  },
+  "ldm_ip": "0xC05455BC",
+  "copy_window": "0xC010F424",
+  "memcpy": "0xC020B120",
+  "save_r1": "0xC04B35CC",
+  "flush_wrapper": "0xC00128EC",
+  "coherent": "0xC001D808",
+  "umh": "0xC003B87C",
+  "park": "0xC05330E0",
+  "uep": "0xC01DE028",
+  "status": "image built + internally verified, NOT hardware-tested"
+}

@@ -1,0 +1,29 @@
+# Domain blocklist for /etc/hosts — Samsung ad / telemetry endpoints.
+# Used by debloat/apply.sh (bind-mounted over /etc/hosts on the TV).
+#
+# Format: <address> <hostname>. 0.0.0.0 sends connections nowhere.
+127.0.0.1 localhost.localdomain localhost
+::1 localhost6.localdomain6 localhost6
+
+# --- Samsung ads / ACR / telemetry ---
+0.0.0.0 samsungads.com
+0.0.0.0 www.samsungads.com
+0.0.0.0 ads.samsung.com
+0.0.0.0 ads.samsung.tv
+0.0.0.0 config.samsungads.com
+0.0.0.0 samsungadssync.com
+0.0.0.0 www.samsungadssync.com
+0.0.0.0 samsungacr.com
+0.0.0.0 www.samsungacr.com
+0.0.0.0 acr.samsung.com
+0.0.0.0 analytics.samsung.com
+0.0.0.0 log-ingestion.samsung.com
+0.0.0.0 log-ingestion-eu.samsung.com
+0.0.0.0 samsungcloud.com
+0.0.0.0 www.samsungcloud.com
+0.0.0.0 otn.samsungcloudcdn.com
+0.0.0.0 gslb.samsungcloudcdn.com
+0.0.0.0 scs.samsungcloudsolution.com
+0.0.0.0 osb-apps.samsungcloudsolution.com
+0.0.0.0 sdk-download.samsungcloudsolution.com
+0.0.0.0 ads.samsungiotcloud.com

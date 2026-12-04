@@ -1,0 +1,33 @@
+{
+  "family": "T-MSM (Muse.M, 2019)",
+  "firmware_examples": [
+    "T-MSMDEUC 1500.9",
+    "T-MSMDEUC 1510.0"
+  ],
+  "kernel": "4.1.10",
+  "profile": "tv",
+  "module_hashes": {
+    "exfat_core.ko": "a96d482e769f080567bdef5ae1cbe411da1cc7c3477646281ffe5a871e8bcde4",
+    "exfat_fs.ko": "a6a21fc58bdb748fc97b810d1aacf42552570059495e42f40de7c38f743c93ab"
+  },
+  "module_vermagic": "9518079, release SMP preempt mod_unload ARMv7 p2v8",
+  "exfat_version": "1.1.11p1",
+  "cave": {
+    "start": "0xC0008358",
+    "end": "0xC0009000",
+    "copy_dest": "0xC00083D8",
+    "cave_base": "0xC0008400",
+    "store_frame": "0xC0008428",
+    "fake_sp": "0xC0008E00"
+  },
+  "ldm_ip": "0xC053107C",
+  "copy_window": "0xC010A158",
+  "memcpy": "0xC02014C0",
+  "save_r1": "0xC04A4E5C",
+  "flush_wrapper": "0xC0012B94",
+  "coherent": "0xC001CEE8",
+  "umh": "0xC003A2E4",
+  "park": "0xC051EDCC",
+  "uep": "0xC01D49B8",
+  "status": "hardware-verified (Q60R 1510.0, Q70R 1500.9)"
+}
