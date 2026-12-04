@@ -159,7 +159,10 @@ Recommended order at boot:
 
 1. bind-mount the hosts block,
 2. stop/disable OTA update units,
-3. kill the ad app and the heavy background apps.
+3. kill the ad app and the heavy background apps,
+4. start long-running agents (e.g. `/opt/ambilight/agent start` if installed).
+
+`debloat/boot.sh` does 1, 3 and 4; it is idempotent.
 
 ## 7. Rollback
 
