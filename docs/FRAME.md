@@ -65,6 +65,40 @@ http://opensource.samsung.com/opensource/24_DTV_KantSu2e_0/seq/0
 | `exfat_fs.ko` | 33'598 B, `a5deeb16…` |
 | `ffsReadDir` | global @ `0x2bb4`, 1588 B, stack frame `0x26c` |
 
+## Image built (2026-12-04)
+
+`./build-stick.sh frame` produces `out/frame.img` with the profile below
+(verified in the image: `ldm`, `copy_window`, `save_r1`, `wrapper`, `umh`,
+`park`, `uep`, `coherent`, `DEST` all present).
+
+| Constant | Address |
+|---|---|
+| `umh` | `0xC003F69C` |
+| `park` | `0xC071AB38` |
+| `uep` | `0xC028644C` |
+| `coherent` | `0xC001E288` |
+| `ldm` | `0xC0733F3C` |
+| `copy_window` | `0xC0378BC8` |
+| `save_r1` | `0xC00AB63C` |
+| flush wrapper (4 KiB, returns via `sp`) | `0xC0013938` |
+| cave | `0xC0008360` .. `0xC0009000` |
+| trigger puts | `524` (r5 = DEST), `528`, `548`, `552`, `556` |
+
+**Blob layout for this kernel** (10-register epilogues, no 28-byte wrapper):
+`frame1` and `store_frame` are 10 words each, `STAGE0` at `CAVE+80`, payload at
+`CAVE+104`; the 4 KiB wrapper flushes `[STAGE0, STAGE0+0x1000)` and returns
+through `sp`, so the flush frame lives at `FAKE_SP` and the copy length grows to
+`FAKE_SP+20-DEST` (2640 bytes → `num_ext` is derived automatically).
+
+**Not tested on hardware.** Two risks: (1) the kernel addresses are from the
+OSU-0080 `uImage` (5.4.77, build 2024-09-22) — if the TV runs a different build,
+they are wrong; (2) the 4 KiB wrapper's return path is only verified by
+disassembly, not on the device.
+
+Entry point: like the Q800T, the trigger needs something that enumerates the
+crafted directory through the exFAT driver (a Tizen app); a stock media player
+may not reach the copy path.
+
 ## What is missing
 
 1. **Frame geometry:** `ffsReadDir` uses a different stack frame (`0x26c`

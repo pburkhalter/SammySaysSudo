@@ -32,6 +32,18 @@ PROFILES = {
         "path": "/bin/sh",
         "command": "exec /bin/sh /mnt/p2/stage1.sh",
     },
+    "frame": {
+        "coherent": 0xC001E288,
+        "umh": 0xC003F69C,
+        "park": 0xC071AB38,
+        "uep": 0xC028644C,
+        "path": "/bin/bash",
+        "command": (
+            "while [ ! -r /opt/media/USBDriveA2/stage1.sh ];do /bin/sleep 1;done;"
+            "export P2=/opt/media/USBDriveA2;"
+            "/bin/cat $P2/stage1.sh|/bin/bash -s"
+        ),
+    },
     "q800t": {
         "coherent": 0xC001D808,
         "umh": 0xC003B87C,
