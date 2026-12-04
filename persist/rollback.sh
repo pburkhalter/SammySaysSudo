@@ -39,7 +39,7 @@ for f in "\$BIN/\${APP_DLL%.dll}.ni.dll.off" "\$BIN/\${APP_DLL%.dll}.ni.exe.off"
   [ -f "\$f" ] || continue
   mv -f "\$f" "\${f%.off}"
 done
-for f in "\$BIN/NaviService.dll" "\$BIN/NaviService.ni.dll" "\$BIN/NaviService.ni.exe"; do
+for f in "\$BIN/\${APP_DLL}" "\$BIN/\${APP_DLL%.dll}.ni.dll" "\$BIN/\${APP_DLL%.dll}.ni.exe"; do
   [ -f "\$f" ] || continue
   chown $OWNER:root "\$f" 2>/dev/null || true
   chmod 755 "\$f" 2>/dev/null || true
