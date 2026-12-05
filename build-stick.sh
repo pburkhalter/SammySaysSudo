@@ -15,7 +15,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 OUTDIR="$HERE/out"
 
 case "$PROFILE" in
-  q800t|tv|frame|lab-dropbear) ;;
+  q800t|tv|frame|frame2002|lab-dropbear) ;;
   *) echo "Unknown profile: $PROFILE (available: q800t, tv, frame, lab-dropbear)"; exit 2 ;;
 esac
 

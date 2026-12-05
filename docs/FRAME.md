@@ -109,6 +109,36 @@ Entry point: like the Q800T, the trigger needs something that enumerates the
 crafted directory through the exFAT driver (a Tizen app); a stock media player
 may not reach the copy path.
 
+## Offline chain emulation (`tools/emu_chain.py`)
+
+The fastest way to debug the blob is to emulate the chain, not to reboot a TV.
+The harness loads the kernel image, places the cave blob in a scratch region,
+sets the trigger state (`r5 = DEST`, `fp = CAVE+40`, `sp = FAKE_SP`, `ip = blob`,
+`pc = ldm`) and steps through:
+
+```
+python3 tools/emu_chain.py <kernel.bin> <cave.bin> <memcpy> <umh> <ldm> <coherent>
+```
+
+It hooks `memcpy` (implements it), `coherent` (no cache → no-op) and
+`call_usermodehelper` (stops). With the current profiles both known kernels
+(2000.2 and OSU 2024-09) reach `call_usermodehelper`:
+
+```
+[memcpy] dst=0xc00083d8 src=0xc1500000 len=0xa3c
+[coherent] skipped (x2)
+[umh] reached at 0xc003f468 / 0xc003f69c
+```
+
+Two real bugs were found this way in minutes:
+
+1. the frame `copy_window` takes the copy length from **`r2`** (the 4.1.10 one
+   moved it from `r4`), so the LDM frame must put `copy_len` in word 0;
+2. the 4 KiB flush wrapper returns through `sp`, so the flush frame must sit
+   exactly at `FAKE_SP` — it was 20 bytes off.
+
+Requires `unicorn` (pip). Run it in a venv.
+
 ## What is missing
 
 1. **Frame geometry:** `ffsReadDir` uses a different stack frame (`0x26c`
