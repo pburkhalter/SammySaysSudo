@@ -38,10 +38,11 @@ PROFILES = {
         "park": 0xC071AB38,
         "uep": 0xC028644C,
         "path": "/bin/bash",
+        # mount name differs per model: find stage1.sh under any /opt/media/*
         "command": (
-            "while [ ! -r /opt/media/USBDriveA2/stage1.sh ];do /bin/sleep 1;done;"
-            "export P2=/opt/media/USBDriveA2;"
-            "/bin/cat $P2/stage1.sh|/bin/bash -s"
+            "while :;do S=;for f in /opt/media/*/stage1.sh;do "
+            "[ -f $f ]&&{ S=$f;break; };done;[ -n $S ]&&break;/bin/sleep 1;done;"
+            "P2=${S%/*};/bin/cat $S|/bin/bash -s"
         ),
     },
     "q800t": {

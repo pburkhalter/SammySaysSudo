@@ -90,6 +90,16 @@ http://opensource.samsung.com/opensource/24_DTV_KantSu2e_0/seq/0
 through `sp`, so the flush frame lives at `FAKE_SP` and the copy length grows to
 `FAKE_SP+20-DEST` (2640 bytes → `num_ext` is derived automatically).
 
+**First hardware test (2026-12-04): the trigger fires.** With the stick in the
+One Connect Mini's USB port and a Tizen app enumerating the volume, the TV
+rebooted — and then kept rebooting (boot loop): the stage waited for
+`/opt/media/USBDriveA2/stage1.sh`, which does not exist on this model, so the
+watchdog reset it and the next boot triggered again. Pulling the stick recovers.
+
+Fix: the frame stage now searches **any** `/opt/media/*/stage1.sh` instead of a
+fixed path (`while :; do for f in /opt/media/*/stage1.sh; ...`), so the mount
+name of the model does not matter.
+
 **Not tested on hardware.** Two risks: (1) the kernel addresses are from the
 OSU-0080 `uImage` (5.4.77, build 2024-09-22) — if the TV runs a different build,
 they are wrong; (2) the 4 KiB wrapper's return path is only verified by
