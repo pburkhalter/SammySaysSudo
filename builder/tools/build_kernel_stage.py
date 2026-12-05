@@ -32,36 +32,6 @@ PROFILES = {
         "path": "/bin/sh",
         "command": "exec /bin/sh /mnt/p2/stage1.sh",
     },
-    "frame": {
-        "coherent": 0xC001E288,
-        "umh": 0xC003F69C,
-        "park": 0xC071AB38,
-        "uep": 0xC028644C,
-        "path": "/bin/bash",
-        # mount name differs per model: find stage1.sh under any /opt/media/*
-        # first line: phone home so we can see the stage ran at all
-        "command": (
-            "curl -s -m 3 http://192.168.0.11:8080/stage>/dev/null 2>&1;"
-            "while :;do S=;for f in /opt/media/*/stage1.sh;do "
-            "[ -f $f ]&&{ S=$f;break; };done;[ -n $S ]&&break;/bin/sleep 1;done;"
-            "P2=${S%/*};/bin/cat $S|/bin/bash -s"
-        ),
-    },
-    "frame2002": {
-        "coherent": 0xC001E288,
-        "umh": 0xC003F468,
-        "park": 0xC0712380,
-        "uep": 0xC0280ECC,
-        "path": "/bin/bash",
-        # mount name differs per model: find stage1.sh under any /opt/media/*
-        # first line: phone home so we can see the stage ran at all
-        "command": (
-            "curl -s -m 3 http://192.168.0.11:8080/stage>/dev/null 2>&1;"
-            "while :;do S=;for f in /opt/media/*/stage1.sh;do "
-            "[ -f $f ]&&{ S=$f;break; };done;[ -n $S ]&&break;/bin/sleep 1;done;"
-            "P2=${S%/*};/bin/cat $S|/bin/bash -s"
-        ),
-    },
     "q800t": {
         "coherent": 0xC001D808,
         "umh": 0xC003B87C,

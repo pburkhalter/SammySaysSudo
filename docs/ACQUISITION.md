@@ -25,7 +25,7 @@ platform generation. The chain is only as good as that generation:
 | `T-NKL` / `T-NKM` | 2020 NikeL/NikeM | 4.1.10 | ⚠️ built, not hardware-tested (`q800t`) |
 | `T-NKM2` | 2021 NikeM2 | 4.1.10 | untested — same approach |
 | `T-PTM` | 2022 Pontus | 5.4.x | untested — needs a port |
-| `T-KSU2` | 2023 KantSU2 | 5.4.77 | ❌ chain missing (`docs/FRAME.md`) |
+| `T-KSU2` | 2023+ KantSU2 / KantSU2e | 5.4.77 | ❌ firmware keys after 2023 are not public — no kernel to derive from |
 
 If your prefix is not listed, start at `docs/PORTING.md` step 1 — the workflow
 is the same, only the constants differ.
@@ -183,9 +183,10 @@ list the model as `GQ32LS03C…`. Search the bare family (`LS03C`).
 | `T-Rose` (2024+) | RoseM | `25_DTV_RoseM.zip` |
 
 **`KantSU2` vs `KantSU2e`.** Different release families with different keys.
-The 32" The Frame models live in `KantSU2e` (e.g. `22_DTV_KANTSU2e` lists
-`GQ32LS03BBUX**`, the 2022 32" Frame). The firmware's `info.txt` says which one
-you have: `used key type` — `KSU2E Board rel key` means **KantSU2e**.
+The `info.txt` of your firmware says which one you have: `used key type` —
+`KSU2E Board rel key` means **KantSU2e**. Note that Samsung switched to new
+release keys after 2023 (`KantSU2e 2024/2025 TV rel key`); those are not in the
+public key set, so newer firmwares cannot be decrypted.
 
 **Match the installed build.** *About this TV* shows e.g.
 `T-KSU2ECDEUC-0080-2032.8`; Samsung ships OS upgrades separately

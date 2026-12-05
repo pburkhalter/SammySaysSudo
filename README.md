@@ -53,7 +53,6 @@ ssh -i ~/.ssh/id_ed25519 root@<TV-IP> 'id; uname -srm'
 |---|---|---|---|---|
 | [T-MSM (Muse.M, 2019)](docs/Q60R.md) | Q60R, Q70R | 4.1.10 | `tv` | ✅ verified on hardware |
 | [NikeM/NikeL (2020)](docs/Q800T.md) | Q800T | 4.1.10 | `q800t` | ⚠️ image built + internally verified, hardware test pending |
-| [KantSU2 (2023)](docs/FRAME.md) | The Frame LS03C | 5.4.77 | — | ❌ analysis done, chain missing |
 
 ## What you need — and where to get it
 
@@ -92,7 +91,7 @@ docs/
   PORTING.md           port to a new TV — 10 steps with pass/fail criteria
   Q60R.md              example: T-MSM, verified
   Q800T.md             example: NikeL, fully worked through
-  FRAME.md             example: open case (KantSU2, 5.4.77)
+  EMULATOR.md          offline ARM harness for the cave blob
   PERSISTENCE.md       optional Q60R add-on: root without the stick, incl. rollback
   DEBLOAT.md           what root lets you change: ads, heavy apps, UI cards, limits
 persist/               optional Q60R persistence: payload + build/stage/verify/rollback scripts
@@ -106,8 +105,7 @@ Short version: get the firmware → decrypt → check the modules → kernel sym
 cave → gadgets → **frame geometry** → profile → image → test.
 
 The full guide with commands and pass/fail criteria is
-[`docs/PORTING.md`](docs/PORTING.md). The three examples cover one case each:
-verified (T-MSM), worked through (NikeL), and open (KantSU2).
+[`docs/PORTING.md`](docs/PORTING.md). The two examples cover the verified T-MSM and worked-through NikeL cases.
 
 ## What the image does
 

@@ -29,28 +29,6 @@ PROFILES = {
         "flush_wrapper": 0xC00128EC,
         "coherent": 0xC001D808,
     },
-    "frame": {
-        # QE32LS03CBUXXN, T-KSU2ECDEUC-0080 (Linux 5.4.77, build 2024-09-22)
-        "ldm_ip": 0xC0733F3C,
-        "copy_window": 0xC0378BC8,
-        "memcpy": 0xC06EB120,
-        "save_r1": 0xC00AB63C,
-        "flush_wrapper": 0xC0013938,   # add r1,r4,#0x1000; mov r0,r4; bl coherent; ldm sp,{r4,r5,fp,sp,pc}
-        "coherent": 0xC001E288,
-        "frame_regs": 10,
-        "flush_frame_at_sp": True,
-    },
-    "frame2002": {
-        # same TV, kernel from the 2000.2 firmware (Linux 5.4.77, build 2024-02-14)
-        "ldm_ip": 0xC072AA3C,
-        "copy_window": 0xC0373340,
-        "memcpy": 0xC06E3020,
-        "save_r1": 0xC00A689C,
-        "flush_wrapper": 0xC0013938,
-        "coherent": 0xC001E288,
-        "frame_regs": 10,
-        "flush_frame_at_sp": True,
-    },
     "tv": {
         "ldm_ip": 0xC053107C,
         "copy_window": 0xC010A158,
