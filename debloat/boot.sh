@@ -4,7 +4,21 @@
 # run is fed through stdin; apply.sh finds its blocklist in /opt/debloat.
 #
 # 1) debloat: ad hostnames + heavy background apps
-# 2) ambilight agent (optional, if installed at /opt/ambilight/agent)
+# 2) dropbear: root SSH at every boot, without the stick. The stick stage
+#    installs the binary and keys into /opt (rw, persistent); this hook runs
+#    as root through the SUID .rootsh copy.
+start_dropbear() {
+  [ -x /opt/bin/dropbearmulti ] || return 0
+  ps 2>/dev/null | grep -q "[d]ropbearmulti dropbear" && return 0
+  set -- -p 0.0.0.0:22 -s
+  [ -s /opt/etc/dropbear/dropbear_host_ed25519 ] && set -- "$@" -r /opt/etc/dropbear/dropbear_host_ed25519
+  [ -s /opt/etc/dropbear/dropbear_host_rsa ] && set -- "$@" -r /opt/etc/dropbear/dropbear_host_rsa
+  /opt/bin/dropbearmulti dropbear "$@" >>/tmp/dropbear-boot.log 2>&1
+  echo "dropbear started $(date)" >> /tmp/dropbear-boot.log
+}
+start_dropbear
+
+# 3) ambilight agent (optional, if installed at /opt/ambilight/agent)
 /bin/sh -s -- --hosts < /opt/debloat/apply.sh >/tmp/debloat_hosts.log 2>&1
 /bin/sh -s -- --apps  < /opt/debloat/apply.sh >/tmp/debloat_apps.log 2>&1
 [ -x /opt/ambilight/agent ] && /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
