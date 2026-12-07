@@ -21,5 +21,13 @@ start_dropbear
 # 3) ambilight agent (optional, if installed at /opt/ambilight/agent)
 /bin/sh -s -- --hosts < /opt/debloat/apply.sh >/tmp/debloat_hosts.log 2>&1
 /bin/sh -s -- --apps  < /opt/debloat/apply.sh >/tmp/debloat_apps.log 2>&1
-[ -x /opt/ambilight/agent ] && /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
+# The hook runs as a transient systemd unit; a plain child would be killed with
+# its cgroup when the script ends. A scope keeps the daemon alive.
+if [ -x /opt/ambilight/agent ]; then
+  if [ -x /opt/systemdbin/systemd-run ]; then
+    /opt/systemdbin/systemd-run --scope --uid=0 --quiet /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
+  else
+    /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
+  fi
+fi
 echo "boot $(date) hosts=$(mount | grep -c ' /etc/hosts ') ambilight=$(/opt/ambilight/agent status 2>/dev/null | head -1)" >> /tmp/debloat.log

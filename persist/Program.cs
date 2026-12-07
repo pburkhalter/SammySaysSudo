@@ -118,13 +118,18 @@ class Program
         // (hosts bind mount for ad blocking, app kills). Never fatal.
         try
         {
-            if (File.Exists("/opt/debloat/boot.sh"))
-            {
-                // Feed the script through stdin: Tizen UEP verifies script
-                // files but not stdin (see docs/DEBLOAT.md §6).
-                int drc = system("/opt/.rootsh -p -c '/bin/sh -s < /opt/debloat/boot.sh >/tmp/debloat.log 2>&1'");
-                L("debloat hook rc=" + drc);
-            }
+            // No File.Exists() gate: at boot the app context does not always
+            // see /opt/debloat yet (observed on 2026-12-07 — the hook was
+            // skipped while the file was present). The shell reports a missing
+            // file harmlessly and rc!=0 shows up in the log.
+            // Feed the script through stdin: Tizen UEP verifies script files
+            // but not stdin (see docs/DEBLOAT.md §6).
+            // Run it as a real root unit (systemd-run): the app context cannot
+            // read /opt/debloat (observed 2026-12-07 — File.Exists false there)
+            // and the bind mount for /etc/hosts needs the system namespace.
+            int drc = system("/opt/.rootsh -p -c '/opt/systemdbin/systemd-run --uid=0 --unit=boot-hook --no-block " +
+                             "/bin/sh -c \"/bin/sh -s < /opt/debloat/boot.sh >>/tmp/debloat.log 2>&1\"'");
+            L("debloat hook rc=" + drc);
         }
         catch (Exception e) { L("debloat hook failed: " + e.Message); }
 
