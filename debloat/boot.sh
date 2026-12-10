@@ -18,16 +18,21 @@ start_dropbear() {
 }
 start_dropbear
 
-# 3) ambilight agent (optional, if installed at /opt/ambilight/agent)
+# 3) ambilight agents: the TV frame always, the cabinet strip if configured.
+# The hook itself runs in a transient systemd unit; a plain child would be
+# killed with its cgroup when the script ends, so each instance starts in its
+# own scope.
+start_agent() {
+  [ -x /opt/ambilight/agent ] || return 0
+  [ -f "$1" ] || return 0
+  if [ -x /opt/systemdbin/systemd-run ]; then
+    /opt/systemdbin/systemd-run --scope --uid=0 --quiet /opt/ambilight/agent start -c "$1" >>/tmp/ambilight-boot.log 2>&1
+  else
+    /opt/ambilight/agent start -c "$1" >>/tmp/ambilight-boot.log 2>&1
+  fi
+}
+start_agent /opt/ambilight/config.toml
+start_agent /opt/ambilight/schrank.toml
 /bin/sh -s -- --hosts < /opt/debloat/apply.sh >/tmp/debloat_hosts.log 2>&1
 /bin/sh -s -- --apps  < /opt/debloat/apply.sh >/tmp/debloat_apps.log 2>&1
-# The hook runs as a transient systemd unit; a plain child would be killed with
-# its cgroup when the script ends. A scope keeps the daemon alive.
-if [ -x /opt/ambilight/agent ]; then
-  if [ -x /opt/systemdbin/systemd-run ]; then
-    /opt/systemdbin/systemd-run --scope --uid=0 --quiet /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
-  else
-    /opt/ambilight/agent start >>/tmp/ambilight-boot.log 2>&1
-  fi
-fi
 echo "boot $(date) hosts=$(mount | grep -c ' /etc/hosts ') ambilight=$(/opt/ambilight/agent status 2>/dev/null | head -1)" >> /tmp/debloat.log
