@@ -31,8 +31,8 @@ start_agent() {
     /opt/ambilight/agent start -c "$1" >>/tmp/ambilight-boot.log 2>&1
   fi
 }
+# One process drives every strip ([strip2]..[strip4] live in this config).
 start_agent /opt/ambilight/config.toml
-start_agent /opt/ambilight/schrank.toml
 /bin/sh -s -- --hosts < /opt/debloat/apply.sh >/tmp/debloat_hosts.log 2>&1
 /bin/sh -s -- --apps  < /opt/debloat/apply.sh >/tmp/debloat_apps.log 2>&1
 echo "boot $(date) hosts=$(mount | grep -c ' /etc/hosts ') ambilight=$(/opt/ambilight/agent status 2>/dev/null | head -1)" >> /tmp/debloat.log
