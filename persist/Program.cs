@@ -143,7 +143,9 @@ class Program
         // started by systemd as a real root unit. The patched copy carries
         // RUNPATH=/opt/systemdlib because the dotnet zone masks
         // /usr/lib/systemd.
-        string cmd = "/opt/.rootsh -p -c '/opt/systemdbin/systemd-run --uid=0 --unit=dropbear-persist --no-block " +
+        string cmd = "/opt/.rootsh -p -c 'systemctl reset-failed dropbear-persist 2>/dev/null; " +
+                     "/opt/systemdbin/systemd-run --uid=0 --unit=dropbear-persist --no-block " +
+                     "-p Restart=always -p RestartSec=3 " +
                      "/opt/bin/dropbearmulti dropbear -F " +
                      "-r /opt/etc/dropbear/dropbear_host_ed25519 -r /opt/etc/dropbear/dropbear_host_rsa " +
                      "-p 0.0.0.0:22 -s -g >>/tmp/dropbear_boot.log 2>&1'";

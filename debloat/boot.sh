@@ -4,19 +4,9 @@
 # run is fed through stdin; apply.sh finds its blocklist in /opt/debloat.
 #
 # 1) debloat: ad hostnames + heavy background apps
-# 2) dropbear: root SSH at every boot, without the stick. The stick stage
-#    installs the binary and keys into /opt (rw, persistent); this hook runs
-#    as root through the SUID .rootsh copy.
-start_dropbear() {
-  [ -x /opt/bin/dropbearmulti ] || return 0
-  ps 2>/dev/null | grep -q "[d]ropbearmulti dropbear" && return 0
-  set -- -p 0.0.0.0:22 -s
-  [ -s /opt/etc/dropbear/dropbear_host_ed25519 ] && set -- "$@" -r /opt/etc/dropbear/dropbear_host_ed25519
-  [ -s /opt/etc/dropbear/dropbear_host_rsa ] && set -- "$@" -r /opt/etc/dropbear/dropbear_host_rsa
-  /opt/bin/dropbearmulti dropbear "$@" >>/tmp/dropbear-boot.log 2>&1
-  echo "dropbear started $(date)" >> /tmp/dropbear-boot.log
-}
-start_dropbear
+# 2) dropbear: started by the persistence payload as systemd unit
+#    (dropbear-persist.service, Restart=always). Not started here: two starters
+#    raced for port 22 and the loser left no SSH behind.
 
 # 3) ambilight agents: the TV frame always, the cabinet strip if configured.
 # The hook itself runs in a transient systemd unit; a plain child would be
